@@ -1,30 +1,70 @@
 package com.example.orders.order;
 
 import com.example.orders.product.Product;
+import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 
-public class OrderItem{
+@Entity
+@Table(name = "order_items")
+public class OrderItem {
 
-    private final Product product;
-    private final int quantity;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "order_id", nullable = false)
+    private Order order;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "product_id", nullable = false)
+    private Product product;
 
-    public OrderItem(Product product, int quantity){
+    @Column(name = "product_name", nullable = false, length = 255)
+    private String productName;
+
+    @Column(name = "unit_price", nullable = false, precision = 12, scale = 2)
+    private BigDecimal unitPrice;
+
+    @Column(nullable = false)
+    private int quantity;
+
+    protected OrderItem() {
+    }
+
+    public OrderItem(Product product, int quantity) {
         this.product = product;
+        this.productName = product.getName();
+        this.unitPrice = product.getPrice();
         this.quantity = quantity;
     }
 
-    public Product getProduct(){
+    void assignOrder(Order order) {
+        this.order = order;
+    }
+
+    public BigDecimal getLineTotal() {
+        return unitPrice.multiply(BigDecimal.valueOf(quantity));
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Product getProduct() {
         return product;
     }
 
-    public int getQuantity(){
-        return quantity;
-
+    public String getProductName() {
+        return productName;
     }
 
+    public BigDecimal getUnitPrice() {
+        return unitPrice;
+    }
 
-
-
+    public int getQuantity() {
+        return quantity;
+    }
 }

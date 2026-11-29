@@ -1,0 +1,10 @@
+target/
+.git/
+.idea/
+.vscode/
+*.iml
+*.log
+README.md
+PROGRESS.md
+k8s/
+.github/

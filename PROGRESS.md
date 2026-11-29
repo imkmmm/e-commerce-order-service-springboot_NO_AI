@@ -125,3 +125,13 @@
 ### Next
 - connect to a real Postgres database — replace the in-memory `HashMap` storage in `ProductService`/`OrderService` with JPA entities and a repository layer; treating this as its own day given how much Day 6 already covered
 - move `NOT_FOUND` handling fully out of the service layer if not already addressed by the new handler (carried over from Day 5's notes)
+
+
+## Phase 2 Completion: PostgreSQL + JPA + Flyway + Stock Lifecycle + Production DevOps
+
+### Completed
+- **Flyway & PostgreSQL Schema (`V1__init_schema.sql`, `V2__seed_products.sql`):** Replaced in-memory `HashMap` / `ConcurrentHashMap` storage with real relational tables (`products`, `orders`, `order_items`), check constraints, foreign keys, indexes, and Hibernate schema validation (`ddl-auto=validate`, `open-in-view=false`).
+- **JPA Entities & Optimistic Locking:** Converted `Product`, `Order`, and `OrderItem` to JPA `@Entity` classes with `@Version` optimistic locking on `Product`, `@EntityGraph` fetch plans on `OrderRepository` (preventing N+1 queries), and immutable purchase-time snapshots (`productName` + `unitPrice`) on `OrderItem`.
+- **Full Product & Order Lifecycle:** Added product search (`?q=`), `PUT /api/products/{id}`, `DELETE /api/products/{id}`, duplicate line-item consolidation on `POST /api/orders`, atomic inventory deduction, and `PATCH /api/orders/{id}/status` state machine (`PENDING` → `PAID` → `SHIPPED` → `DELIVERED` / `CANCELLED` with automatic stock restoration).
+- **Decoupled Domain Error Handling:** Removed HTTP `ResponseStatusException` from the service layer in favor of `ResourceNotFoundException` (`404`) and `ConflictException` (`409`), and added `MethodArgumentTypeMismatchException` (`400`) handling in `GlobalExceptionHandler` so `/api/products/abc` cleanly returns `400` instead of `500`.
+- **Observability, Containerization & GitOps:** Added `spring-boot-starter-micrometer-metrics` + `micrometer-registry-prometheus` with custom order counters (`ecommerce_orders_placed_total`, `ecommerce_orders_cancelled_total`), Kubernetes liveness/readiness probes, hardened multi-stage Alpine `Dockerfile`, `docker-compose.yml`, GitHub Actions CI/CD workflow, and k3s/ArgoCD/CloudNativePG manifests in `k8s/`.

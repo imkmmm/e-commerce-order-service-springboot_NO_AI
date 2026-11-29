@@ -1,10 +1,8 @@
 package com.example.orders.order;
 
-
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -14,27 +12,31 @@ public class OrderController {
 
     private final OrderService orderService;
 
-    public OrderController(OrderService orderService){
+    public OrderController(OrderService orderService) {
         this.orderService = orderService;
     }
 
     @GetMapping
-    public List<Order> findAll(){
-        return orderService.findAll();
+    public List<OrderResponse> findAll(@RequestParam(name = "status", required = false) OrderStatus status) {
+        return orderService.findAll(status);
     }
 
     @GetMapping("/{id}")
-    public Order findById(@PathVariable Long id){
-        return orderService.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found: " + id));
+    public OrderResponse findById(@PathVariable Long id) {
+        return orderService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Order create(@RequestBody @Valid CreateOrderRequest request){
+    public OrderResponse create(@RequestBody @Valid CreateOrderRequest request) {
         return orderService.createOrder(request);
     }
 
-
-
-
+    @PatchMapping("/{id}/status")
+    public OrderResponse updateStatus(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateOrderStatusRequest request
+    ) {
+        return orderService.updateStatus(id, request);
+    }
 }
